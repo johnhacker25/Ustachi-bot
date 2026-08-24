@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0A0A0F">
+  <title>Usta bo'lish — MasterHub</title>
+
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<!-- data-page yo'q: app.js faqat umumiy yordamchilarni beradi, bosh sahifa mantiqini ishga tushirmaydi -->
+<body data-page="register">
+
+<div class="app">
+
+  <header class="page-header">
+    <a class="back-link" href="index.html">← Orqaga</a>
+    <h1 class="page-title">Usta bo'ling 🛠️</h1>
+    <p class="page-sub">Anketani to'ldiring — admin tekshirgach profilingiz e'lon qilinadi.</p>
+  </header>
+
+  <form id="ustaForm" novalidate>
+
+    <!-- ---------- 1. AVATAR ---------- -->
+    <div class="card">
+      <label class="field-label">Profil rasmi</label>
+      <label class="upload" for="avatarInput" id="avatarBox">
+        <span class="upload-icon">📷</span>
+        <span>Rasm tanlash uchun bosing</span>
+      </label>
+      <input id="avatarInput" type="file" accept="image/*" hidden>
+      <div class="thumbs" id="avatarThumb"></div>
+    </div>
+
+    <!-- ---------- 2. ASOSIY MA'LUMOTLAR ---------- -->
+    <div class="card">
+      <div class="field-row">
+        <label class="field-label" for="ism">Ism familiya *</label>
+        <input class="field" id="ism" name="ism" maxlength="60" placeholder="Masalan: Alisher Karimov" required>
+      </div>
+
+      <div class="field-row">
+        <label class="field-label" for="kasb">Kasbingiz *</label>
+        <input class="field" id="kasb" name="kasb" maxlength="60" placeholder="Masalan: Mebel ustasi" required>
+      </div>
+
+      <div class="field-row" style="margin-bottom:0">
+        <label class="field-label">Yo'nalish *</label>
+        <div class="pick-grid" id="catPick"><!-- app.js CATEGORIES dan to'ldiriladi --></div>
+      </div>
+    </div>
+
+    <!-- ---------- 3. ALOQA ---------- -->
+    <div class="card">
+      <div class="field-row">
+        <label class="field-label" for="telefon">Telefon raqam *</label>
+        <input class="field" id="telefon" name="telefon" type="tel" inputmode="tel"
+               placeholder="+998 90 123 45 67" required>
+      </div>
+
+      <div class="field-row">
+        <label class="field-label" for="telegram">Telegram username</label>
+        <input class="field" id="telegram" name="telegram" placeholder="@username" autocapitalize="off">
+      </div>
+
+      <div class="field-row" style="margin-bottom:0">
+        <label class="field-label" for="joylashuv">Joylashuv *</label>
+        <input class="field" id="joylashuv" name="joylashuv" maxlength="80"
+               placeholder="Toshkent, Chilonzor" required>
+      </div>
+    </div>
+
+    <!-- ---------- 4. TAJRIBA VA NARX ---------- -->
+    <div class="card">
+      <div class="field-row">
+        <label class="field-label" for="tajriba">Tajriba</label>
+        <input class="field" id="tajriba" name="tajriba" maxlength="40" placeholder="Masalan: 5 yil">
+      </div>
+
+      <div class="field-row">
+        <label class="field-label" for="narx">Narx (taxminiy)</label>
+        <input class="field" id="narx" name="narx" maxlength="40" placeholder="Masalan: 500 000 so'mdan">
+      </div>
+
+      <div class="field-row" style="margin-bottom:0">
+        <label class="field-label" for="tavsif">O'zingiz haqingizda</label>
+        <textarea class="field" id="tavsif" name="tavsif" rows="4" maxlength="600"
+                  placeholder="Qanday ishlar qilasiz, nimaga ixtisoslashgansiz..."></textarea>
+      </div>
+    </div>
+
+    <!-- ---------- 5. PORTFOLIO ---------- -->
+    <div class="card">
+      <label class="field-label">Portfolio rasmlari (10 tagacha)</label>
+      <label class="upload" for="portfolioInput">
+        <span class="upload-icon">🖼️</span>
+        <span>Ishlaringiz rasmini yuklang</span>
+      </label>
+      <input id="portfolioInput" type="file" accept="image/*" multiple hidden>
+      <div class="thumbs" id="portfolioThumbs"></div>
+      <p class="small muted" style="margin:10px 0 0">
+        Rasmlar ImgBB'ga yuklanadi, havolalar Google Sheets'ga saqlanadi.
+      </p>
+    </div>
+
+    <!-- ---------- 6. YUBORISH ---------- -->
+    <div class="card" style="background:transparent;border:none;box-shadow:none;padding:0 16px">
+      <button class="btn btn-primary" id="submitBtn" type="submit">Arizani yuborish</button>
+      <p class="small muted center" style="margin:12px 0 0">
+        Yuborish orqali siz ma'lumotlaringiz e'lon qilinishiga rozilik bildirasiz.
+      </p>
+    </div>
+
+  </form>
+</div>
+
+<!-- Pastki navigatsiya -->
+<nav class="bottom-nav">
+  <a class="nav-item" href="index.html"><span class="nav-icon">🏠</span><span>Asosiy</span></a>
+  <a class="nav-item" href="index.html"><span class="nav-icon">🔍</span><span>Qidiruv</span></a>
+  <a class="nav-item active" href="usta_bolish.html"><span class="nav-icon">➕</span><span>Obuna</span></a>
+  <a class="nav-item" href="profil.html"><span class="nav-icon">👤</span><span>Profil</span></a>
+</nav>
+
+<script src="app.js"></script>
+<script>
+/* ============================================================
+   usta_bolish.html — ro'yxatdan o'tish mantiqi
+   SHEETS_URL / IMGBB_KEY app.js dagi CONFIG'dan olinadi.
+   ============================================================ */
+(function () {
+  'use strict';
+
+  const { CATEGORIES, API, uploadImage, toast, esc, tgUser, haptic } = window.MasterHub;
+
+  /* Forma holati */
+  const form = {
+    kategoriya: '',
+    avatar: '',
+    portfolio: [],   // ImgBB URL massivi
+  };
+
+  /* ---------- Kategoriya tanlash ---------- */
+  const catBox = document.getElementById('catPick');
+  catBox.innerHTML = CATEGORIES.map(c =>
+    '<button type="button" class="pick" data-cat="' + esc(c.key) + '">' +
+      '<span>' + esc(c.icon) + '</span><span>' + esc(c.name) + '</span>' +
+    '</button>'
+  ).join('');
+
+  catBox.addEventListener('click', (e) => {
+    const btn = e.target.closest('.pick');
+    if (!btn) return;
+    form.kategoriya = btn.dataset.cat;
+    catBox.querySelectorAll('.pick').forEach(p => p.classList.toggle('active', p === btn));
+    haptic('select');
+  });
+
+  /* ---------- Avatar yuklash ---------- */
+  const avatarInput = document.getElementById('avatarInput');
+  const avatarThumb = document.getElementById('avatarThumb');
+
+  avatarInput.addEventListener('change', async () => {
+    const file = avatarInput.files && avatarInput.files[0];
+    if (!file) return;
+
+    avatarThumb.innerHTML = '<div class="thumb uploading"></div>';
+    try {
+      form.avatar = await uploadImage(file);
+      avatarThumb.innerHTML =
+        '<div class="thumb"><img src="' + esc(form.avatar) + '" alt="">' +
+        '<button type="button" class="thumb-del" data-avatar-del>✕</button></div>';
+    } catch (err) {
+      avatarThumb.innerHTML = '';
+      toast(err.message, 'err');
+    } finally {
+      avatarInput.value = '';
+    }
+  });
+
+  avatarThumb.addEventListener('click', (e) => {
+    if (e.target.closest('[data-avatar-del]')) {
+      form.avatar = '';
+      avatarThumb.innerHTML = '';
+    }
+  });
+
+  /* ---------- Portfolio yuklash ---------- */
+  const portInput = document.getElementById('portfolioInput');
+  const portBox   = document.getElementById('portfolioThumbs');
+
+  /** Yuklangan rasmlarni qayta chizadi. */
+  function paintPortfolio(pendingCount) {
+    let html = form.portfolio.map((url, i) =>
+      '<div class="thumb"><img src="' + esc(url) + '" alt="">' +
+      '<button type="button" class="thumb-del" data-i="' + i + '">✕</button></div>'
+    ).join('');
+    for (let i = 0; i < (pendingCount || 0); i++) html += '<div class="thumb uploading"></div>';
+    portBox.innerHTML = html;
+  }
+
+  portInput.addEventListener('change', async () => {
+    const files = Array.from(portInput.files || []);
+    portInput.value = '';
+    if (!files.length) return;
+
+    const free = 10 - form.portfolio.length;
+    if (free <= 0) { toast('Ko\'pi bilan 10 ta rasm', 'err'); return; }
+
+    const batch = files.slice(0, free);
+    let pending = batch.length;
+    paintPortfolio(pending);
+
+    // Ketma-ket yuklaymiz — ImgBB parallel so'rovlarni cheklashi mumkin.
+    for (const file of batch) {
+      try {
+        const url = await uploadImage(file);
+        form.portfolio.push(url);
+      } catch (err) {
+        toast(err.message, 'err');
+      } finally {
+        pending--;
+        paintPortfolio(pending);
+      }
+    }
+  });
+
+  portBox.addEventListener('click', (e) => {
+    const del = e.target.closest('.thumb-del');
+    if (!del) return;
+    form.portfolio.splice(Number(del.dataset.i), 1);
+    paintPortfolio(0);
+  });
+
+  /* ---------- Yuborish ---------- */
+  const formEl = document.getElementById('ustaForm');
+  const btn    = document.getElementById('submitBtn');
+
+  formEl.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const val = (id) => document.getElementById(id).value.trim();
+
+    const ism       = val('ism');
+    const kasb      = val('kasb');
+    const telefon   = val('telefon');
+    const joylashuv = val('joylashuv');
+
+    if (!ism)             return toast('Ism familiyani kiriting', 'err');
+    if (!kasb)            return toast('Kasbingizni kiriting', 'err');
+    if (!form.kategoriya) return toast('Yo\'nalishni tanlang', 'err');
+    if (telefon.replace(/\D/g, '').length < 9) return toast('Telefon raqam noto\'g\'ri', 'err');
+    if (!joylashuv)       return toast('Joylashuvni kiriting', 'err');
+
+    btn.disabled = true;
+    btn.textContent = 'Yuborilmoqda...';
+
+    const user = tgUser();
+
+    /* MUHIM: portfolio ikki formatda ham yuboriladi —
+       massiv (yangi backend uchun) va vergul bilan ajratilgan matn
+       (Sheets katakchasiga to'g'ridan-to'g'ri yozilishi uchun). */
+    const payload = {
+      ism,
+      kasb,
+      kategoriya: form.kategoriya,
+      telefon,
+      telegram:  val('telegram').replace(/^@/, ''),
+      joylashuv,
+      tajriba:   val('tajriba'),
+      narx:      val('narx'),
+      tavsif:    val('tavsif'),
+      avatar:    form.avatar,
+      portfolio: form.portfolio.join(','),
+      portfolio_list: form.portfolio,
+      telegram_id: user ? String(user.id) : '',
+      chat_id:     user ? String(user.id) : '',
+      status: 'faol',
+      sana: new Date().toISOString(),
+    };
+
+    try {
+      const res = await API.addUsta(payload);
+      if (res && res.ok === false) throw new Error(res.error || res.message || 'Server rad etdi');
+
+      API.clearCache();
+      haptic('medium');
+      toast('Arizangiz qabul qilindi! ✅', 'ok');
+
+      formEl.reset();
+      form.kategoriya = '';
+      form.avatar = '';
+      form.portfolio = [];
+      avatarThumb.innerHTML = '';
+      paintPortfolio(0);
+      catBox.querySelectorAll('.pick').forEach(p => p.classList.remove('active'));
+
+      setTimeout(() => { window.location.href = 'index.html'; }, 1400);
+    } catch (err) {
+      console.error(err);
+      toast('Xato: ' + err.message, 'err');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Arizani yuborish';
+    }
+  });
+
+})();
+</script>
+</body>
+</html>
