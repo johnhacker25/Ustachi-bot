@@ -173,8 +173,38 @@ class SheetsClient:
         return {}
 
     async def delete_usta(self, usta_id: str) -> bool:
-        payload = await self._call({"action": "deleteUsta", "id": usta_id})
-        return bool(isinstance(payload, dict) and payload.get("ok"))
+        """
+        Ustani o'chiradi.
+
+        Apps Script versiyalari action nomini turlicha ataydi
+        (`deleteUsta` yoki `delete_usta`) va ba'zilari faqat POST
+        qabul qiladi. Shuning uchun ketma-ket bir necha variant
+        sinab ko'riladi — birinchi muvaffaqiyatlisi yetarli.
+        """
+        # 1. GET bilan ikkala nom
+        for action in ("deleteUsta", "delete_usta"):
+            try:
+                payload = await self._call({"action": action, "id": str(usta_id)})
+                if isinstance(payload, dict) and payload.get("ok"):
+                    return True
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("delete_usta GET %s: %s", action, exc)
+
+        # 2. POST + form ('data' maydonida JSON) — eski backend uslubi
+        for action in ("delete_usta", "deleteUsta"):
+            try:
+                s = await self.session()
+                form = aiohttp.FormData()
+                form.add_field("data", json.dumps({"action": action, "id": str(usta_id)}))
+                async with s.post(self.url, data=form, allow_redirects=True) as res:
+                    text = await res.text()
+                payload = json.loads(text)
+                if isinstance(payload, dict) and payload.get("ok"):
+                    return True
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("delete_usta POST %s: %s", action, exc)
+
+        return False
 
 
 sheets = SheetsClient(SHEETS_URL)

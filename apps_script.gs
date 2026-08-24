@@ -63,19 +63,33 @@ function doPost(e) {
   return handle(body);
 }
 
+/**
+ * Action nomini normallashtiradi.
+ * Turli versiyalar `deleteUsta` yoki `delete_usta` deb yuboradi —
+ * ikkalasi ham bir xil ishlashi kerak.
+ */
+function normAction(value) {
+  return String(value || 'ustalar').replace(/[_-]/g, '').toLowerCase();
+}
+
 function handle(p) {
-  var action = String(p.action || 'ustalar');
+  var action = normAction(p.action);
   try {
     switch (action) {
-      case 'ustalar':     return json({ ok: true, data: getUstalar() });
+      case 'ustalar':
+        // `data` va `ustalar` — ikkala kalit ham beriladi, chunki eski
+        // mijozlar (bot, sayt) `ustalar` kalitini kutadi.
+        var list = getUstalar();
+        return json({ ok: true, data: list, ustalar: list });
+
       case 'usta':        return json({ ok: true, data: getUsta(p.id) });
       case 'sharhlar':    return json({ ok: true, data: getSharhlar(p.usta_id || p.id) });
       case 'stats':       return json({ ok: true, data: getStats() });
-      case 'addUsta':     return json(addUsta(p));
-      case 'addSharh':    return json(addSharh(p));
-      case 'deleteUsta':  return json(deleteUsta(p.id));
-      case 'updateUsta':  return json(updateUsta(p));
-      default:            return json({ ok: false, error: 'Noma\'lum action: ' + action });
+      case 'addusta':     return json(addUsta(p));
+      case 'addsharh':    return json(addSharh(p));
+      case 'deleteusta':  return json(deleteUsta(p.id));
+      case 'updateusta':  return json(updateUsta(p));
+      default:            return json({ ok: false, error: 'Noma\'lum action: ' + p.action });
     }
   } catch (err) {
     return json({ ok: false, error: String(err && err.message || err) });
