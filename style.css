@@ -823,16 +823,30 @@ body::before {
 
 .field-row { margin-bottom: 15px; }
 
-/* Sticky chat tugmasi */
+/* Sticky chat tugmasi.
+   Fon to'liq qoraytirilgan — aks holda ostidagi sharh matni
+   tugma orqasidan ko'rinib, o'qishga xalaqit beradi.
+   Yumshoq o'tish uchun tepasiga alohida gradient qo'yiladi. */
 .profile-actions {
   position: sticky;
   bottom: 0;
   z-index: 5;
   display: flex;
   gap: 10px;
-  padding: 12px 18px calc(12px + var(--safe-bottom));
-  background: linear-gradient(180deg, transparent, var(--bg-soft) 35%);
-  backdrop-filter: blur(10px);
+  padding: 14px 18px calc(14px + var(--safe-bottom));
+  background: var(--bg-soft);
+  box-shadow: 0 -1px 0 var(--border);
+}
+
+.profile-actions::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 28px;
+  background: linear-gradient(180deg, transparent, var(--bg-soft));
+  pointer-events: none;
 }
 
 /* ---------- 13. BOTTOM NAV ---------- */
