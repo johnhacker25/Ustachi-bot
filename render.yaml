@@ -1,0 +1,30 @@
+# ============================================================
+# Render.com — MasterHub admin bot (background worker)
+# ============================================================
+# Worker turi tanlangan, chunki bot polling rejimida ishlaydi
+# va HTTP port ochmaydi (web service bo'lsa Render "no open
+# ports" deb deploy'ni to'xtatadi).
+#
+# Environment variables Render dashboard'idan kiritiladi:
+#   Dashboard → masterhub-bot → Environment → Add Environment Variable
+# ============================================================
+
+services:
+  - type: worker
+    name: masterhub-bot
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python bot.py
+    envVars:
+      # sync: false — qiymat repoda emas, dashboard'dan kiritiladi
+      - key: BOT_TOKEN
+        sync: false
+      - key: ADMIN_ID
+        sync: false
+      - key: SHEETS_URL
+        sync: false
+      - key: WEBAPP_URL
+        sync: false
+      - key: PYTHON_VERSION
+        value: "3.11.9"

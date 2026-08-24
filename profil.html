@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0A0A0F">
+  <title>Profil — MasterHub</title>
+
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body data-page="profile">
+
+<div class="app">
+
+  <header class="page-header">
+    <a class="back-link" href="index.html">← Orqaga</a>
+    <div class="row" style="gap:14px">
+      <div id="meAvatar" style="width:64px;height:64px;border-radius:50%;overflow:hidden;
+           background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:26px;font-weight:800">👤</div>
+      <div class="grow">
+        <h1 class="page-title" id="meName" style="font-size:20px;margin-bottom:2px">Mehmon</h1>
+        <p class="page-sub" id="meHandle">Telegram orqali kiring</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- ---------- MENING USTA PROFILIM ----------
+       Telegram ID bo'yicha Sheets'dan qidiriladi. -->
+  <section id="myUstaSection">
+    <div class="card" id="myUstaCard">
+      <div class="skeleton sk-line" style="width:100%;height:52px;border-radius:12px"></div>
+    </div>
+  </section>
+
+  <!-- ---------- STATISTIKA ---------- -->
+  <section class="section">
+    <div class="section-head"><h2 class="section-title">Platforma</h2></div>
+    <div class="hero-stats" style="--x:0">
+      <div class="stat-card" style="background:var(--surface);border-color:var(--border)">
+        <div class="stat-icon">👷</div>
+        <div class="stat-value" id="pStatUstalar">—</div>
+        <div class="stat-label">Usta</div>
+      </div>
+      <div class="stat-card" style="background:var(--surface);border-color:var(--border)">
+        <div class="stat-icon">📂</div>
+        <div class="stat-value" id="pStatKat">—</div>
+        <div class="stat-label">Yo'nalish</div>
+      </div>
+      <div class="stat-card" style="background:var(--surface);border-color:var(--border)">
+        <div class="stat-icon">⭐</div>
+        <div class="stat-value" id="pStatSharh">—</div>
+        <div class="stat-label">Sharh</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- MENYU ---------- -->
+  <section class="section" style="padding:0">
+    <div class="section-head" style="padding:0 16px"><h2 class="section-title">Sozlamalar</h2></div>
+
+    <a class="list-item" href="usta_bolish.html">
+      <div class="list-icon">➕</div>
+      <div class="grow">
+        <div class="list-title">Usta bo'lish</div>
+        <div class="list-sub">Bepul ro'yxatdan o'tish</div>
+      </div>
+      <div class="list-arrow">›</div>
+    </a>
+
+    <a class="list-item" href="index.html">
+      <div class="list-icon">🔍</div>
+      <div class="grow">
+        <div class="list-title">Usta qidirish</div>
+        <div class="list-sub">Barcha yo'nalishlar bo'yicha</div>
+      </div>
+      <div class="list-arrow">›</div>
+    </a>
+
+    <a class="list-item" id="supportLink" href="https://t.me/MasterHubUzBot" target="_blank" rel="noopener">
+      <div class="list-icon">🆘</div>
+      <div class="grow">
+        <div class="list-title">Yordam / Admin</div>
+        <div class="list-sub">Savol va takliflar</div>
+      </div>
+      <div class="list-arrow">›</div>
+    </a>
+
+    <button class="list-item" id="shareBtn" style="width:calc(100% - 32px);text-align:left">
+      <div class="list-icon">📤</div>
+      <div class="grow">
+        <div class="list-title">Do'stlarga ulashish</div>
+        <div class="list-sub">MasterHub haqida gapiring</div>
+      </div>
+      <div class="list-arrow">›</div>
+    </button>
+
+    <div class="center small muted" style="padding:18px 0 6px">MasterHub v2.0</div>
+  </section>
+
+</div>
+
+<!-- Pastki navigatsiya -->
+<nav class="bottom-nav">
+  <a class="nav-item" href="index.html"><span class="nav-icon">🏠</span><span>Asosiy</span></a>
+  <a class="nav-item" href="index.html"><span class="nav-icon">🔍</span><span>Qidiruv</span></a>
+  <a class="nav-item" href="usta_bolish.html"><span class="nav-icon">➕</span><span>Obuna</span></a>
+  <a class="nav-item active" href="profil.html"><span class="nav-icon">👤</span><span>Profil</span></a>
+</nav>
+
+<script src="app.js"></script>
+<script>
+/* ============================================================
+   profil.html — shaxsiy profil mantiqi
+   ============================================================ */
+(function () {
+  'use strict';
+
+  const { API, CONFIG, toast, esc, tgUser, haptic } = window.MasterHub;
+
+  /* ---------- 1. Telegram foydalanuvchisi ---------- */
+  const user = tgUser();
+
+  if (user) {
+    document.getElementById('meName').textContent =
+      [user.first_name, user.last_name].filter(Boolean).join(' ') || 'Foydalanuvchi';
+    document.getElementById('meHandle').textContent =
+      user.username ? '@' + user.username : 'ID: ' + user.id;
+
+    if (user.photo_url) {
+      document.getElementById('meAvatar').innerHTML =
+        '<img src="' + esc(user.photo_url) + '" alt="" style="width:100%;height:100%;object-fit:cover">';
+    } else {
+      document.getElementById('meAvatar').textContent =
+        (user.first_name || '?').charAt(0).toUpperCase();
+    }
+  }
+
+  /* ---------- 2. Mening usta profilim ---------- */
+  const card = document.getElementById('myUstaCard');
+
+  async function loadMyProfile() {
+    if (!user) {
+      card.innerHTML =
+        '<div class="center muted small" style="padding:8px 0">' +
+          'Profilingizni ko\'rish uchun ilovani Telegram orqali oching.' +
+        '</div>';
+      return;
+    }
+
+    try {
+      const list = await API.ustalar();
+      const me = list.find(u =>
+        String(u.chatId) === String(user.id) ||
+        (user.username && u.telegram.toLowerCase() === user.username.toLowerCase())
+      );
+
+      if (!me) {
+        card.innerHTML =
+          '<div class="row" style="align-items:flex-start;gap:12px">' +
+            '<div style="font-size:30px">📋</div>' +
+            '<div class="grow">' +
+              '<div style="font-weight:700;margin-bottom:3px">Usta profilingiz yo\'q</div>' +
+              '<div class="small muted">Ro\'yxatdan o\'ting va mijozlarga ko\'rining.</div>' +
+            '</div>' +
+          '</div>' +
+          '<a class="btn btn-primary" href="usta_bolish.html" style="margin-top:14px">Ro\'yxatdan o\'tish</a>';
+        return;
+      }
+
+      card.innerHTML =
+        '<div class="row" style="gap:12px">' +
+          (me.avatar
+            ? '<img src="' + esc(me.avatar) + '" alt="" style="width:54px;height:54px;border-radius:50%;object-fit:cover">'
+            : '<div class="review-avatar" style="width:54px;height:54px;font-size:20px">' +
+                esc((me.ism[0] || '?').toUpperCase()) + '</div>') +
+          '<div class="grow">' +
+            '<div style="font-weight:800;font-size:16px">' + esc(me.ism) + '</div>' +
+            '<div class="small muted">' + esc(me.kasb || me.kategoriyaNomi) + '</div>' +
+          '</div>' +
+          (me.faol
+            ? '<span class="badge badge-green">● Faol</span>'
+            : '<span class="badge">○ Kutilmoqda</span>') +
+        '</div>' +
+        '<div class="info-grid" style="padding:0;margin:14px 0 0">' +
+          '<div class="info-cell"><div class="info-label">⭐ Reyting</div>' +
+            '<div class="info-value">' + (me.reyting ? me.reyting.toFixed(1) : 'Yangi') + '</div></div>' +
+          '<div class="info-cell"><div class="info-label">🖼️ Portfolio</div>' +
+            '<div class="info-value">' + me.portfolio.length + ' ta</div></div>' +
+        '</div>';
+    } catch (e) {
+      card.innerHTML = '<div class="center small muted">Ma\'lumot yuklanmadi: ' + esc(e.message) + '</div>';
+    }
+  }
+
+  /* ---------- 3. Statistika ---------- */
+  async function loadStats() {
+    try {
+      const s = await API.stats();
+      document.getElementById('pStatUstalar').textContent = s.ustalar;
+      document.getElementById('pStatKat').textContent     = s.kategoriyalar;
+      document.getElementById('pStatSharh').textContent   = s.sharhlar;
+    } catch (e) {
+      console.warn('Stats:', e);
+    }
+  }
+
+  /* ---------- 4. Ulashish ---------- */
+  document.getElementById('shareBtn').addEventListener('click', () => {
+    haptic('light');
+    const url  = 'https://t.me/' + CONFIG.BOT_USERNAME;
+    const text = 'MasterHub — O\'zbekistondagi eng yaxshi ustalar bir joyda!';
+
+    if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openTelegramLink) {
+      window.Telegram.WebApp.openTelegramLink(
+        'https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text)
+      );
+    } else if (navigator.share) {
+      navigator.share({ title: 'MasterHub', text, url }).catch(() => {});
+    } else {
+      navigator.clipboard.writeText(url + ' — ' + text)
+        .then(() => toast('Havola nusxalandi', 'ok'))
+        .catch(() => toast('Nusxalab bo\'lmadi', 'err'));
+    }
+  });
+
+  /* ---------- 5. Yordam havolasi ---------- */
+  document.getElementById('supportLink').href = 'https://t.me/' + CONFIG.BOT_USERNAME;
+
+  loadMyProfile();
+  loadStats();
+})();
+</script>
+</body>
+</html>

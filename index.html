@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0A0A0F">
+  <title>MasterHub — Ustalar bozori</title>
+
+  <!-- Telegram Mini App SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<!-- data-page="home" — app.js shu belgiga qarab bosh sahifa mantiqini yuklaydi -->
+<body data-page="home">
+
+<div class="app">
+
+  <!-- ============================================================
+       HERO — gradient fon, 3D uslubidagi statistika kartalari
+       ============================================================ -->
+  <header class="hero">
+    <div class="hero-top">
+      <div class="brand">
+        <div class="brand-logo">🛠️</div>
+        <div>
+          <div class="brand-name">MasterHub</div>
+          <div class="brand-sub">Ustalar bozori</div>
+        </div>
+      </div>
+
+      <div class="hero-user">
+        <span id="userAvatar"><span class="avatar-fallback">👤</span></span>
+        <span id="userName">Mehmon</span>
+      </div>
+    </div>
+
+    <h1 class="hero-title">Kerakli ustani<br>bir daqiqada toping</h1>
+    <p class="hero-text">Mebel, zina, parket, dekor va boshqa yo'nalishlardagi tekshirilgan ustalar.</p>
+
+    <!-- Statistika real Sheets ma'lumotidan to'ldiriladi (app.js → renderStats) -->
+    <div class="hero-stats" id="heroStats">
+      <div class="stat-card">
+        <div class="stat-icon">👷</div>
+        <div class="stat-value" id="statUstalar">—</div>
+        <div class="stat-label">Usta</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📂</div>
+        <div class="stat-value" id="statKategoriya">—</div>
+        <div class="stat-label">Yo'nalish</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">⭐</div>
+        <div class="stat-value" id="statSharhlar">—</div>
+        <div class="stat-label">Sharh</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       QIDIRUV — real-time (har harf bosilganda ishlaydi)
+       ============================================================ -->
+  <div class="search-wrap">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input id="searchInput"
+             type="search"
+             inputmode="search"
+             autocomplete="off"
+             placeholder="Usta, kasb yoki shahar bo'yicha qidiring...">
+      <button id="searchClear" class="search-clear hidden" aria-label="Tozalash">✕</button>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       KATEGORIYALAR — app.js tomonidan to'ldiriladi
+       ============================================================ -->
+  <nav class="chips" id="chips" aria-label="Kategoriyalar">
+    <span class="chip">Yuklanmoqda...</span>
+  </nav>
+
+  <!-- ============================================================
+       USTALAR RO'YXATI — 2 ustunli grid
+       ============================================================ -->
+  <section class="section">
+    <div class="section-head">
+      <h2 class="section-title">Ustalar</h2>
+      <button id="refreshBtn" class="section-link" type="button">
+        <span id="resultCount">—</span> ↻
+      </button>
+    </div>
+
+    <div class="usta-grid" id="ustaGrid">
+      <!-- Skeleton kartalar app.js → renderSkeleton() tomonidan qo'yiladi -->
+    </div>
+  </section>
+
+  <!-- ============================================================
+       CHAQIRIQ — usta bo'lish
+       ============================================================ -->
+  <section class="section">
+    <div class="card" style="margin:0;background:var(--grad-brand-soft);border-color:rgba(108,99,255,.3)">
+      <div class="row" style="align-items:flex-start;gap:14px">
+        <div style="font-size:34px">🚀</div>
+        <div class="grow">
+          <div style="font-weight:800;font-size:15px;margin-bottom:4px">Siz ham usta misiz?</div>
+          <div class="small muted">Bepul ro'yxatdan o'ting va yangi mijozlar toping.</div>
+        </div>
+      </div>
+      <a class="btn btn-primary" href="usta_bolish.html" style="margin-top:14px">Ro'yxatdan o'tish</a>
+    </div>
+  </section>
+
+</div><!-- /.app -->
+
+<!-- ============================================================
+     MODAL — usta profili (blur fon, slide-up, drag handle)
+     ============================================================ -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Usta profili">
+  <div class="modal-backdrop" data-backdrop></div>
+  <div class="modal-sheet" id="modalSheet">
+    <div class="drag-handle" id="dragHandle"></div>
+    <div id="modalBody"><!-- app.js → ustaProfileHTML() --></div>
+  </div>
+</div>
+
+<!-- ============================================================
+     PASTKI NAVIGATSIYA — 4 tugma
+     ============================================================ -->
+<nav class="bottom-nav">
+  <button class="nav-item active" data-nav="home" type="button">
+    <span class="nav-icon">🏠</span>
+    <span>Asosiy</span>
+  </button>
+  <button class="nav-item" data-nav="search" type="button">
+    <span class="nav-icon">🔍</span>
+    <span>Qidiruv</span>
+  </button>
+  <a class="nav-item" href="usta_bolish.html">
+    <span class="nav-icon">➕</span>
+    <span>Obuna</span>
+  </a>
+  <a class="nav-item" href="profil.html">
+    <span class="nav-icon">👤</span>
+    <span>Profil</span>
+  </a>
+</nav>
+
+<script src="app.js"></script>
+</body>
+</html>
