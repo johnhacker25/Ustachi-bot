@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+{% from "partials/car_svg.html" import car_svg %}
+{% block title %}{{ t('booking_title') }}: {{ car.brand }} {{ car.model }} — {{ t('brand') }}{% endblock %}
+
+{% macro err(field) -%}
+  {% if errors.get(field) %}<span class="err-msg">{{ t('err_' ~ errors[field]) }}</span>{% endif %}
+{%- endmacro %}
+
+{% block body %}
+{% set personal_fields = ['first_name','last_name','phone','email','birth_year','license_number','agree'] %}
+{% set ns = namespace(step=0) %}
+{%- for f in personal_fields %}{% if errors.get(f) %}{% set ns.step = 2 %}{% endif %}{% endfor %}
+<div class="page-head">
+  <div class="container">
+    <div class="breadcrumbs">
+      <a href="{{ url_for('index') }}">{{ t('nav_home') }}</a> <span>/</span>
+      <a href="{{ url_for('cars') }}">{{ t('nav_cars') }}</a> <span>/</span>
+      <a href="{{ url_for('car_detail', slug=car.slug) }}">{{ car.brand }} {{ car.model }}</a> <span>/</span>
+      <span>{{ t('booking_title') }}</span>
+    </div>
+    <h1 style="margin:0">{{ t('booking_title') }}</h1>
+  </div>
+</div>
+
+<div class="container section">
+  {% if errors %}
+    <div class="alert alert-error">
+      <span>⚠️</span>
+      <span>{{ t('err_not_available') if errors.get('start_date') == 'not_available' else t('err_form') }}</span>
+    </div>
+  {% endif %}
+
+  <div class="stepper">
+    <div class="st active"><i>1</i> {{ t('step1_name') }}</div>
+    <div class="st"><i>2</i> {{ t('step2_name') }}</div>
+    <div class="st"><i>3</i> {{ t('step3_name') }}</div>
+  </div>
+
+  <div class="booking-layout">
+    <form class="panel" id="bookingForm" method="post" data-car-id="{{ car.id }}" data-date-pair
+          data-start-step="{{ ns.step }}" novalidate>
+
+      <!-- ---------------------------------------------------- 1-qadam -->
+      <div class="step-panel active">
+        <h3>{{ t('step1_name') }}</h3>
+        <div class="form-grid">
+          <div class="field {{ 'field-error' if errors.get('start_date') }}">
+            <label for="start_date">{{ t('search_start') }}</label>
+            <input type="date" id="start_date" name="start_date" data-start required
+                   value="{{ form.get('start_date') or today_str }}">
+            {{ err('start_date') }}
+          </div>
+          <div class="field {{ 'field-error' if errors.get('end_date') }}">
+            <label for="end_date">{{ t('search_end') }}</label>
+            <input type="date" id="end_date" name="end_date" data-end required
+                   value="{{ form.get('end_date') or tomorrow_str }}">
+            {{ err('end_date') }}
+          </div>
+          <div class="field">
+            <label for="pickup_time">{{ t('pickup_time') }}</label>
+            <input type="time" id="pickup_time" name="pickup_time" value="{{ form.get('pickup_time') or '10:00' }}">
+          </div>
+          <div class="field">
+            <label for="return_time">{{ t('return_time') }}</label>
+            <input type="time" id="return_time" name="return_time" value="{{ form.get('return_time') or '10:00' }}">
+          </div>
+          <div class="field {{ 'field-error' if errors.get('pickup_location') }}">
+            <label for="pickup_location">{{ t('search_pickup') }}</label>
+            <select id="pickup_location" name="pickup_location" required>
+              {% for loc in locations %}
+              <option value="{{ loc }}" {{ 'selected' if form.get('pickup_location') == loc }}>{{ t('loc_' ~ loc) }}</option>
+              {% endfor %}
+            </select>
+            {{ err('pickup_location') }}
+          </div>
+          <div class="field {{ 'field-error' if errors.get('return_location') }}">
+            <label for="return_location">{{ t('search_return') }}</label>
+            <select id="return_location" name="return_location" required>
+              {% for loc in locations %}
+              <option value="{{ loc }}" {{ 'selected' if form.get('return_location') == loc }}>{{ t('loc_' ~ loc) }}</option>
+              {% endfor %}
+            </select>
+            {{ err('return_location') }}
+          </div>
+        </div>
+
+        {% if busy %}
+        <div class="alert alert-warn" style="margin-top:18px">
+          <span>📅</span>
+          <span>{{ t('busy_dates') }}:
+            {% for b in busy %}{{ b.start|fdate }}—{{ b.end|fdate }}{{ ', ' if not loop.last }}{% endfor %}
+          </span>
+        </div>
+        {% endif %}
+
+        <div class="alert alert-error hidden" id="availWarn">
+          <span>⛔</span><span>{{ t('err_not_available') }}</span>
+        </div>
+
+        <div class="form-nav">
+          <a class="btn btn-ghost" href="{{ url_for('car_detail', slug=car.slug) }}">← {{ t('back') }}</a>
+          <button class="btn btn-primary" type="button" data-next>{{ t('next') }} →</button>
+        </div>
+      </div>
+
+      <!-- ---------------------------------------------------- 2-qadam -->
+      <div class="step-panel">
+        <h3>{{ t('step2_name') }}</h3>
+        <p class="muted" style="font-size:.9rem">{{ t('extras_hint') }}</p>
+        <div class="extras-grid">
+          {% for key, cfg in extras_cfg.items() %}
+          <label class="extra">
+            <input type="checkbox" name="extras" value="{{ key }}"
+                   {{ 'checked' if key in form.get('extras', []) }}>
+            <span>
+              <b>{{ cfg.icon }} {{ t('extra_' ~ key) }}</b>
+              <small>{{ money(cfg.price) }} {{ t('currency') }}{{ t('per_day_short') if cfg.kind == 'daily' else ' · ' ~ t('one_time') }}</small>
+            </span>
+          </label>
+          {% endfor %}
+        </div>
+        <div class="form-nav">
+          <button class="btn btn-ghost" type="button" data-prev>← {{ t('back') }}</button>
+          <button class="btn btn-primary" type="button" data-next>{{ t('next') }} →</button>
+        </div>
+      </div>
+
+      <!-- ---------------------------------------------------- 3-qadam -->
+      <div class="step-panel">
+        <h3>{{ t('step3_name') }}</h3>
+        <div class="form-grid">
+          <div class="field {{ 'field-error' if errors.get('first_name') }}">
+            <label for="first_name">{{ t('first_name') }}</label>
+            <input id="first_name" name="first_name" required value="{{ form.get('first_name', '') }}">
+            {{ err('first_name') }}
+          </div>
+          <div class="field {{ 'field-error' if errors.get('last_name') }}">
+            <label for="last_name">{{ t('last_name') }}</label>
+            <input id="last_name" name="last_name" required value="{{ form.get('last_name', '') }}">
+            {{ err('last_name') }}
+          </div>
+          <div class="field {{ 'field-error' if errors.get('phone') }}">
+            <label for="phone">{{ t('phone_label') }}</label>
+            <input id="phone" name="phone" required placeholder="+998 90 123-45-67" value="{{ form.get('phone', '') }}">
+            {{ err('phone') }}
+          </div>
+          <div class="field {{ 'field-error' if errors.get('email') }}">
+            <label for="email">{{ t('email_label') }}</label>
+            <input id="email" name="email" type="email" placeholder="mail@example.com" value="{{ form.get('email', '') }}">
+            {{ err('email') }}
+          </div>
+          <div class="field {{ 'field-error' if errors.get('birth_year') }}">
+            <label for="birth_year">{{ t('birth_year') }}</label>
+            <input id="birth_year" name="birth_year" type="number" min="1930" max="{{ current_year }}"
+                   required value="{{ form.get('birth_year', '') }}">
+            {{ err('birth_year') }}
+          </div>
+          <div class="field {{ 'field-error' if errors.get('license_number') }}">
+            <label for="license_number">{{ t('license_number') }}</label>
+            <input id="license_number" name="license_number" required placeholder="AA1234567"
+                   value="{{ form.get('license_number', '') }}">
+            {{ err('license_number') }}
+          </div>
+          <div class="field full">
+            <label for="comment">{{ t('comment') }}</label>
+            <textarea id="comment" name="comment">{{ form.get('comment', '') }}</textarea>
+          </div>
+          <div class="field full {{ 'field-error' if errors.get('agree') }}">
+            <label class="check" style="text-transform:none;letter-spacing:0;font-size:.94rem;color:var(--text)">
+              <input type="checkbox" name="agree" value="1" {{ 'checked' if form.get('agree') }}>
+              <span>{{ t('agree_text') }} —
+                <a href="{{ url_for('terms') }}" target="_blank" style="color:var(--accent)">{{ t('nav_terms') }}</a>
+              </span>
+            </label>
+            {{ err('agree') }}
+          </div>
+        </div>
+        <div class="form-nav">
+          <button class="btn btn-ghost" type="button" data-prev>← {{ t('back') }}</button>
+          <button class="btn btn-primary" type="submit" id="submitBooking">✅ {{ t('confirm_booking') }}</button>
+        </div>
+      </div>
+    </form>
+
+    <!-- ------------------------------------------------------- hisob -->
+    <aside class="panel summary">
+      <h3>{{ t('order_summary') }}</h3>
+      <div class="summary-car">
+        {{ car_svg(car.body_type, car.color_hex) }}
+        <div>
+          <b>{{ car.brand }} {{ car.model }}</b>
+          <small class="muted" style="display:block">{{ car.year }} · {{ t('class_' ~ car.car_class) }}</small>
+        </div>
+      </div>
+
+      <div class="sum-line"><span>{{ t('sum_days') }}</span><b><span id="sumDays">0</span> {{ t('days_short') }}</b></div>
+      <div class="sum-line"><span>{{ t('tariff_price') }}</span><b>{{ money(car.price_day) }}</b></div>
+      <div class="sum-line"><span>{{ t('sum_base') }}</span><b><span id="sumBase">0</span></b></div>
+      <div class="sum-line discount hidden" id="sumDiscountRow">
+        <span>{{ t('sum_discount') }} <small>(<span id="sumDiscountPct">0%</span>)</small></span>
+        <b><span id="sumDiscount">0</span></b>
+      </div>
+      <div class="sum-line"><span>{{ t('sum_extras') }}</span><b><span id="sumExtras">0</span></b></div>
+      <div class="sum-line total"><span>{{ t('sum_total') }}</span><b><span id="sumTotal">0</span> {{ t('currency') }}</b></div>
+      <div class="sum-line"><span>{{ t('sum_deposit') }}</span><b>{{ money(car.deposit) }}</b></div>
+      <div class="sum-line"><span><small>{{ t('sum_grand') }}</small></span><b><span id="sumGrand">0</span> {{ t('currency') }}</b></div>
+
+      <p class="muted" style="font-size:.82rem;margin-top:14px">{{ t('extra_km_note') }}</p>
+    </aside>
+  </div>
+</div>
+{% endblock %}

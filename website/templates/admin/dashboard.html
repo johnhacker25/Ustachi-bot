@@ -1,0 +1,48 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<div class="admin-top">
+  <h1 style="margin:0">{{ t('admin_dashboard') }}</h1>
+  <a class="btn btn-primary" href="{{ url_for('admin_car_form') }}">+ {{ t('admin_add_car') }}</a>
+</div>
+
+<div class="stat-grid">
+  <div class="stat"><span class="ico">🚘</span><b>{{ stats.cars_total }}</b>
+    <span>{{ t('admin_cars') }} ({{ stats.cars_active }} {{ t('admin_active')|lower }})</span></div>
+  <div class="stat"><span class="ico">📋</span><b>{{ stats.bookings_total }}</b><span>{{ t('admin_bookings') }}</span></div>
+  <div class="stat"><span class="ico">🆕</span><b>{{ stats.bookings_new }}</b><span>{{ t('status_new') }}</span></div>
+  <div class="stat"><span class="ico">🔑</span><b>{{ stats.bookings_open }}</b><span>{{ t('status_active') }}</span></div>
+  <div class="stat"><span class="ico">💰</span><b>{{ money(stats.revenue) }}</b><span>{{ t('admin_revenue') }}</span></div>
+  <div class="stat"><span class="ico">✉️</span><b>{{ stats.messages_new }}</b><span>{{ t('admin_messages') }}</span></div>
+</div>
+
+<div class="admin-card">
+  <div class="admin-top" style="margin-bottom:14px">
+    <h3 style="margin:0">{{ t('admin_recent') }}</h3>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('admin_bookings') }}">{{ t('all') }} →</a>
+  </div>
+  {% if bookings %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>#</th><th>{{ t('admin_client') }}</th><th>{{ t('admin_car') }}</th><th>{{ t('admin_period') }}</th>
+            <th>{{ t('admin_total') }}</th><th>{{ t('booking_status') }}</th></tr>
+      </thead>
+      <tbody>
+        {% for b in bookings %}
+        <tr>
+          <td><b>{{ b.code }}</b></td>
+          <td>{{ b.first_name }} {{ b.last_name }}<br><small class="muted">{{ b.phone }}</small></td>
+          <td>{{ b.brand }} {{ b.model }}</td>
+          <td>{{ b.start_date|fdate }} — {{ b.end_date|fdate }}</td>
+          <td><b>{{ money(b.total) }}</b></td>
+          <td><span class="status status-{{ b.status }}">{{ t('status_' ~ b.status) }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted" style="margin:0">{{ t('admin_empty') }}</p>
+  {% endif %}
+</div>
+{% endblock %}

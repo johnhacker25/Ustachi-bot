@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}{{ t('pricing_title') }} — {{ t('brand') }}{% endblock %}
+
+{% block body %}
+<div class="page-head">
+  <div class="container">
+    <div class="breadcrumbs"><a href="{{ url_for('index') }}">{{ t('nav_home') }}</a> <span>/</span>
+      <span>{{ t('pricing_title') }}</span></div>
+    <h1 style="margin-bottom:6px">{{ t('pricing_title') }}</h1>
+    <p class="muted" style="margin:0">{{ t('pricing_sub') }}</p>
+  </div>
+</div>
+
+<div class="container section">
+  <div class="panel">
+    <h2>{{ t('pricing_table_title') }}</h2>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>{{ t('admin_car') }}</th><th>{{ t('spec_class') }}</th><th>{{ t('spec_transmission') }}</th>
+            <th>{{ t('spec_seats') }}</th><th>{{ t('tariff_price') }}</th><th>{{ t('spec_deposit') }}</th><th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for car in cars %}
+          <tr>
+            <td><a href="{{ url_for('car_detail', slug=car.slug) }}"><b>{{ car.brand }} {{ car.model }}</b></a>
+                <small class="muted"> · {{ car.year }}</small></td>
+            <td>{{ t('class_' ~ car.car_class) }}</td>
+            <td>{{ t('tr_' ~ car.transmission) }}</td>
+            <td>{{ car.seats }}</td>
+            <td><b>{{ money(car.price_day) }}</b> {{ t('currency') }}</td>
+            <td>{{ money(car.deposit) }}</td>
+            <td><a class="btn btn-primary btn-sm" href="{{ url_for('booking', slug=car.slug) }}">{{ t('book_now') }}</a></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" class="muted">{{ t('admin_note_seed') }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="car-layout">
+    <div class="panel">
+      <h2>{{ t('pricing_extras_title') }}</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <tbody>
+            {% for key, cfg in extras_cfg.items() %}
+            <tr>
+              <td>{{ cfg.icon }} {{ t('extra_' ~ key) }}</td>
+              <td style="text-align:right"><b>{{ money(cfg.price) }}</b> {{ t('currency') }}
+                <small class="muted">{{ t('per_day_short') if cfg.kind == 'daily' else ' · ' ~ t('one_time') }}</small></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="muted" style="font-size:.85rem;margin:14px 0 0">{{ t('extra_km_note') }}</p>
+    </div>
+
+    <div>
+      <div class="panel">
+        <h3>{{ t('pricing_discount_title') }}</h3>
+        <div class="table-wrap">
+          <table class="table">
+            <tbody>
+              {% for days, percent in discount_tiers|reverse %}
+              <tr><td>{{ days }}+ {{ t('days_short') }}</td>
+                  <td style="text-align:right"><span class="saving">−{{ percent }}%</span></td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>{{ t('pricing_included_title') }}</h3>
+        <div style="display:flex;flex-direction:column;gap:9px">
+          {% for i in [1, 2, 3, 4, 5] %}
+          <span class="chip">✅ {{ t('included_' ~ i) }}</span>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ t('admin_messages') }} — {{ t('brand') }}{% endblock %}
+
+{% block content %}
+<div class="admin-top">
+  <h1 style="margin:0">{{ t('admin_messages') }} <span class="muted">({{ messages|length }})</span></h1>
+</div>
+
+{% if messages %}
+  {% for m in messages %}
+  <div class="admin-card" style="{{ 'border-left:4px solid var(--accent)' if not m.is_read }}">
+    <div class="admin-top" style="margin-bottom:10px">
+      <div>
+        <b>{{ m.name }}</b>
+        <span class="muted"> · <a href="tel:{{ m.phone }}">{{ m.phone }}</a>
+          {% if m.email %} · {{ m.email }}{% endif %}</span>
+        {% if m.subject %}<br><small class="muted">{{ m.subject }}</small>{% endif %}
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <small class="muted">{{ m.created_at[:10]|fdate }}</small>
+        {% if not m.is_read %}
+        <form class="inline-form" method="post" action="{{ url_for('admin_message_read', message_id=m.id) }}">
+          <button class="btn btn-ghost btn-sm" type="submit">✔️ {{ t('admin_mark_read') }}</button>
+        </form>
+        {% endif %}
+        <form class="inline-form" method="post" action="{{ url_for('admin_message_delete', message_id=m.id) }}"
+              onsubmit="return confirm('{{ t('admin_confirm_delete') }}')">
+          <button class="btn btn-danger btn-sm" type="submit">🗑️</button>
+        </form>
+      </div>
+    </div>
+    <p style="margin:0">{{ m.body }}</p>
+  </div>
+  {% endfor %}
+{% else %}
+  <div class="admin-card"><p class="muted" style="margin:0">{{ t('admin_empty') }}</p></div>
+{% endif %}
+{% endblock %}

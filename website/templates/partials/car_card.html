@@ -1,0 +1,31 @@
+{% from "partials/car_svg.html" import car_svg %}
+
+{% macro car_card(car, t, money, hot=false) -%}
+<article class="card">
+  <a class="card-media" href="{{ url_for('car_detail', slug=car.slug) }}">
+    <span class="card-badge {{ 'hot' if hot }}">{{ t('class_' ~ car.car_class) }}</span>
+    {{ car_svg(car.body_type, car.color_hex) }}
+  </a>
+  <div class="card-body">
+    <div class="card-title">
+      <h3>{{ car.brand }} {{ car.model }}</h3>
+      <span>{{ car.year }}</span>
+    </div>
+    <div class="spec-row">
+      <span class="chip">⚙️ {{ t('tr_' ~ car.transmission) }}</span>
+      <span class="chip">⛽ {{ t('fuel_' ~ car.fuel) }}</span>
+      <span class="chip">👤 {{ car.seats }}</span>
+      <span class="chip">🧳 {{ car.luggage }}</span>
+    </div>
+    <div class="card-foot">
+      <div class="price">
+        <b>{{ money(car.price_day) }}</b> <small>{{ t('currency') }} / {{ t('per_day') }}</small>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('car_detail', slug=car.slug) }}">{{ t('details') }}</a>
+        <a class="btn btn-primary btn-sm" href="{{ url_for('booking', slug=car.slug) }}">{{ t('book_now') }}</a>
+      </div>
+    </div>
+  </div>
+</article>
+{%- endmacro %}

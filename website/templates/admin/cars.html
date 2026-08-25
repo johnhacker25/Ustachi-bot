@@ -1,0 +1,53 @@
+{% extends "admin/base.html" %}
+{% from "partials/car_svg.html" import car_svg %}
+{% block title %}{{ t('admin_cars') }} — {{ t('brand') }}{% endblock %}
+
+{% block content %}
+<div class="admin-top">
+  <h1 style="margin:0">{{ t('admin_cars') }} <span class="muted">({{ cars|length }})</span></h1>
+  <a class="btn btn-primary" href="{{ url_for('admin_car_form') }}">+ {{ t('admin_add_car') }}</a>
+</div>
+
+<div class="admin-card">
+  {% if cars %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th></th><th>{{ t('admin_car') }}</th><th>{{ t('spec_class') }}</th><th>{{ t('tariff_price') }}</th>
+            <th>{{ t('spec_deposit') }}</th><th>{{ t('booking_status') }}</th><th>{{ t('admin_actions') }}</th></tr>
+      </thead>
+      <tbody>
+        {% for car in cars %}
+        <tr>
+          <td style="width:96px">{{ car_svg(car.body_type, car.color_hex) }}</td>
+          <td><b>{{ car.brand }} {{ car.model }}</b><br>
+              <small class="muted">{{ car.year }} · {{ car.slug }}</small></td>
+          <td>{{ t('class_' ~ car.car_class) }}</td>
+          <td><b>{{ money(car.price_day) }}</b></td>
+          <td>{{ money(car.deposit) }}</td>
+          <td>
+            {% if car.is_active %}<span class="status status-confirmed">{{ t('admin_active') }}</span>
+            {% else %}<span class="status status-done">{{ t('admin_hidden') }}</span>{% endif %}
+          </td>
+          <td>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <a class="btn btn-ghost btn-sm" href="{{ url_for('admin_car_form', car_id=car.id) }}">✏️</a>
+              <form class="inline-form" method="post" action="{{ url_for('admin_car_toggle', car_id=car.id) }}">
+                <button class="btn btn-ghost btn-sm" type="submit" title="{{ t('admin_toggle') }}">👁️</button>
+              </form>
+              <form class="inline-form" method="post" action="{{ url_for('admin_car_delete', car_id=car.id) }}"
+                    onsubmit="return confirm('{{ t('admin_confirm_delete') }}')">
+                <button class="btn btn-danger btn-sm" type="submit">🗑️</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted" style="margin:0">{{ t('admin_note_seed') }}</p>
+  {% endif %}
+</div>
+{% endblock %}

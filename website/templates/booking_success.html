@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "partials/car_svg.html" import car_svg %}
+{% block title %}{{ t('success_title') }} — {{ t('brand') }}{% endblock %}
+
+{% block body %}
+<div class="container section">
+  <div class="success-hero">
+    <div class="tick">✓</div>
+    <h1>{{ t('success_title') }}</h1>
+    <p class="muted">{{ t('success_sub') }}</p>
+  </div>
+
+  <div class="booking-layout" style="margin-top:26px">
+    <div>
+      <div class="code-box" style="margin-bottom:22px">
+        <span>{{ t('your_code') }}</span>
+        <b>{{ bk.code }}</b>
+        <span>{{ t('save_code_hint') }}</span>
+      </div>
+
+      <div class="panel">
+        <h3>{{ t('order_summary') }}</h3>
+        <div class="table-wrap">
+          <table class="table">
+            <tr><th>{{ t('admin_car') }}</th><td>{{ bk.brand }} {{ bk.model }} · {{ bk.year }}</td></tr>
+            <tr><th>{{ t('sum_days') }}</th>
+                <td>{{ bk.start_date|fdate }} — {{ bk.end_date|fdate }} ({{ bk.days }} {{ t('days_short') }})</td></tr>
+            <tr><th>{{ t('search_pickup') }}</th><td>{{ t('loc_' ~ bk.pickup_location) }}, {{ bk.pickup_time }}</td></tr>
+            <tr><th>{{ t('search_return') }}</th><td>{{ t('loc_' ~ bk.return_location) }}, {{ bk.return_time }}</td></tr>
+            <tr><th>{{ t('admin_client') }}</th><td>{{ bk.first_name }} {{ bk.last_name }}</td></tr>
+            <tr><th>{{ t('phone_label') }}</th><td>{{ bk.phone }}</td></tr>
+            {% if bk.extras %}
+            <tr><th>{{ t('sum_extras') }}</th>
+                <td>{% for e in bk.extras %}{{ t('extra_' ~ e) }}{{ ', ' if not loop.last }}{% endfor %}</td></tr>
+            {% endif %}
+            <tr><th>{{ t('booking_status') }}</th>
+                <td><span class="status status-{{ bk.status }}">{{ t('status_' ~ bk.status) }}</span></td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <aside class="panel">
+      <div class="summary-car">
+        {{ car_svg(bk.body_type, bk.color_hex) }}
+        <div><b>{{ bk.brand }} {{ bk.model }}</b>
+          <small class="muted" style="display:block">{{ bk.year }}</small></div>
+      </div>
+      <div class="sum-line"><span>{{ t('sum_base') }}</span><b>{{ money(bk.base_price) }}</b></div>
+      {% if bk.discount %}
+      <div class="sum-line discount"><span>{{ t('sum_discount') }}</span><b>− {{ money(bk.discount) }}</b></div>
+      {% endif %}
+      <div class="sum-line"><span>{{ t('sum_extras') }}</span><b>{{ money(bk.extras_price) }}</b></div>
+      <div class="sum-line total"><span>{{ t('sum_total') }}</span><b>{{ money(bk.total) }} {{ t('currency') }}</b></div>
+      <div class="sum-line"><span>{{ t('sum_deposit') }}</span><b>{{ money(bk.deposit) }}</b></div>
+      <div class="sum-line"><span><small>{{ t('sum_grand') }}</small></span>
+        <b>{{ money(bk.total + bk.deposit) }} {{ t('currency') }}</b></div>
+
+      <a class="btn btn-primary btn-block" style="margin-top:18px" href="tel:{{ company.phone_href }}">
+        📞 {{ company.phone }}</a>
+      <a class="btn btn-ghost btn-block" style="margin-top:10px" href="{{ url_for('index') }}">{{ t('go_home') }}</a>
+    </aside>
+  </div>
+</div>
+{% endblock %}

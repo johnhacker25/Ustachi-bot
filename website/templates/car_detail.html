@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% from "partials/car_svg.html" import car_svg %}
+{% from "partials/car_card.html" import car_card %}
+{% block title %}{{ car.brand }} {{ car.model }} {{ car.year }} — {{ t('brand') }}{% endblock %}
+{% block description %}{{ car['desc_' ~ lang] or car.desc_uz }}{% endblock %}
+
+{% block body %}
+<div class="page-head">
+  <div class="container">
+    <div class="breadcrumbs">
+      <a href="{{ url_for('index') }}">{{ t('nav_home') }}</a> <span>/</span>
+      <a href="{{ url_for('cars') }}">{{ t('nav_cars') }}</a> <span>/</span>
+      <span>{{ car.brand }} {{ car.model }}</span>
+    </div>
+    <h1 style="margin-bottom:6px">{{ car.brand }} {{ car.model }} <span class="muted">{{ car.year }}</span></h1>
+    <div class="spec-row">
+      <span class="chip">🏷️ {{ t('class_' ~ car.car_class) }}</span>
+      <span class="chip">🚘 {{ t('body_' ~ car.body_type) }}</span>
+      <span class="chip">⚙️ {{ t('tr_' ~ car.transmission) }}</span>
+      <span class="chip">⛽ {{ t('fuel_' ~ car.fuel) }}</span>
+      <span class="chip">👤 {{ car.seats }}</span>
+    </div>
+  </div>
+</div>
+
+<div class="container section">
+  <div class="car-layout">
+    <div>
+      <div class="showcase">{{ car_svg(car.body_type, car.color_hex) }}</div>
+
+      {% if car['desc_' ~ lang] or car.desc_uz %}
+      <div class="panel">
+        <h2>{{ car.brand }} {{ car.model }}</h2>
+        <p class="muted" style="margin:0">{{ car['desc_' ~ lang] or car.desc_uz }}</p>
+      </div>
+      {% endif %}
+
+      <div class="panel">
+        <h3>{{ t('specs') }}</h3>
+        <div class="specs-grid">
+          <div class="spec"><span>{{ t('spec_year') }}</span><b>{{ car.year }}</b></div>
+          <div class="spec"><span>{{ t('spec_class') }}</span><b>{{ t('class_' ~ car.car_class) }}</b></div>
+          <div class="spec"><span>{{ t('spec_body') }}</span><b>{{ t('body_' ~ car.body_type) }}</b></div>
+          <div class="spec"><span>{{ t('spec_transmission') }}</span><b>{{ t('tr_' ~ car.transmission) }}</b></div>
+          <div class="spec"><span>{{ t('spec_fuel') }}</span><b>{{ t('fuel_' ~ car.fuel) }}</b></div>
+          <div class="spec"><span>{{ t('spec_engine') }}</span><b>{{ car.engine }}</b></div>
+          <div class="spec"><span>{{ t('spec_drive') }}</span><b>{{ t('drive_' ~ car.drive) }}</b></div>
+          <div class="spec"><span>{{ t('spec_seats') }}</span><b>{{ car.seats }}</b></div>
+          <div class="spec"><span>{{ t('spec_luggage') }}</span><b>{{ car.luggage }}</b></div>
+          <div class="spec"><span>{{ t('spec_color') }}</span><b>{{ t('color_' ~ car.color_name) }}</b></div>
+          <div class="spec"><span>{{ t('spec_mileage') }}</span><b>{{ car.mileage_limit }} {{ t('km_per_day') }}</b></div>
+          <div class="spec"><span>{{ t('spec_min_days') }}</span><b>{{ car.min_days }} {{ t('days_short') }}</b></div>
+        </div>
+      </div>
+
+      {% if car.features %}
+      <div class="panel">
+        <h3>{{ t('features_title') }}</h3>
+        <div class="feature-list">
+          {% for f in car.features %}<span class="chip">✔️ {{ t('f_' ~ f) }}</span>{% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="panel">
+        <h3>{{ t('tariff_title') }}</h3>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr><th>{{ t('tariff_days') }}</th><th>{{ t('tariff_price') }}</th><th>{{ t('tariff_save') }}</th></tr>
+            </thead>
+            <tbody>
+              {% for row in tiers %}
+              <tr>
+                <td>{{ t('tier_' ~ row.label) }}</td>
+                <td><b>{{ money(row.price) }}</b> {{ t('currency') }}</td>
+                <td>{% if row.percent %}<span class="saving">−{{ row.percent }}%</span>{% else %}—{% endif %}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>{{ t('busy_dates') }}</h3>
+        {% if busy %}
+          <div class="busy-list">
+            {% for b in busy %}
+            <div class="busy-item">📅 {{ b.start|fdate }} — {{ b.end|fdate }}</div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="muted" style="margin:0">{{ t('no_busy_dates') }}</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div>
+      <div class="panel sticky-book">
+        <div class="price-box">
+          <b>{{ money(car.price_day) }}</b>
+          <span class="muted">{{ t('currency') }} / {{ t('per_day') }}</span>
+        </div>
+        <p class="muted" style="font-size:.88rem">
+          {{ t('spec_deposit') }}: <b>{{ money(car.deposit) }}</b> {{ t('currency') }}
+        </p>
+
+        <form action="{{ url_for('booking', slug=car.slug) }}" method="get" data-date-pair>
+          <div class="field" style="margin-bottom:12px">
+            <label for="d1">{{ t('search_start') }}</label>
+            <input type="date" id="d1" name="start_date" data-start value="{{ today_str }}">
+          </div>
+          <div class="field" style="margin-bottom:12px">
+            <label for="d2">{{ t('search_end') }}</label>
+            <input type="date" id="d2" name="end_date" data-end value="{{ tomorrow_str }}">
+          </div>
+          <div class="field" style="margin-bottom:16px">
+            <label for="pl">{{ t('search_pickup') }}</label>
+            <select name="pickup_location" id="pl">
+              {% for loc in locations %}<option value="{{ loc }}">{{ t('loc_' ~ loc) }}</option>{% endfor %}
+            </select>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit">{{ t('book_now') }} →</button>
+        </form>
+
+        <div style="margin-top:16px;display:flex;flex-direction:column;gap:8px">
+          <span class="chip">✅ {{ t('included_1') }}</span>
+          <span class="chip">✅ {{ t('included_4') }}</span>
+          <span class="chip">✅ {{ t('included_5') }}</span>
+        </div>
+
+        <a class="btn btn-ghost btn-block" style="margin-top:16px" href="tel:{{ company.phone_href }}">
+          📞 {{ company.phone }}
+        </a>
+      </div>
+    </div>
+  </div>
+
+  {% if similar %}
+  <div style="margin-top:44px">
+    <h2>{{ t('similar_cars') }}</h2>
+    <div class="cards" style="margin-top:20px">
+      {% for c in similar %}{{ car_card(c, t, money) }}{% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

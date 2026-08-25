@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% from "partials/car_svg.html" import car_svg %}
+{% from "partials/car_card.html" import car_card %}
+
+{% block body %}
+<section class="hero">
+  <div class="container hero-inner">
+    <div>
+      <span class="hero-badge">✨ {{ t('hero_badge') }}</span>
+      <h1>{{ t('hero_title') }}</h1>
+      <p class="lead">{{ t('hero_subtitle') }}</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="{{ url_for('cars') }}">{{ t('see_all_cars') }}</a>
+        <a class="btn btn-ghost" style="color:#fff;border-color:rgba(255,255,255,.3)"
+           href="tel:{{ company.phone_href }}">📞 {{ company.phone }}</a>
+      </div>
+      <div class="hero-stats">
+        <div><b>120+</b><span>{{ t('stat_cars') }}</span></div>
+        <div><b>8 400+</b><span>{{ t('stat_clients') }}</span></div>
+        <div><b>10</b><span>{{ t('stat_years') }}</span></div>
+        <div><b>4</b><span>{{ t('stat_cities') }}</span></div>
+      </div>
+    </div>
+    <div class="hero-art">{{ car_svg('suv', '#ff6a13') }}</div>
+  </div>
+</section>
+
+<div class="container">
+  <form class="search-bar" action="{{ url_for('cars') }}" method="get" data-date-pair>
+    <div class="search-grid">
+      <div class="field">
+        <label for="pickup_location">{{ t('search_pickup') }}</label>
+        <select name="pickup_location" id="pickup_location">
+          {% for loc in locations %}<option value="{{ loc }}">{{ t('loc_' ~ loc) }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="return_location">{{ t('search_return') }}</label>
+        <select name="return_location" id="return_location">
+          {% for loc in locations %}<option value="{{ loc }}">{{ t('loc_' ~ loc) }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="start_date">{{ t('search_start') }}</label>
+        <input type="date" id="start_date" name="start_date" data-start value="{{ today_str }}">
+      </div>
+      <div class="field">
+        <label for="end_date">{{ t('search_end') }}</label>
+        <input type="date" id="end_date" name="end_date" data-end value="{{ tomorrow_str }}">
+      </div>
+      <div class="field">
+        <button class="btn btn-primary btn-block" type="submit">🔍 {{ t('search_submit') }}</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2>{{ t('popular_title') }}</h2>
+      <p>{{ t('popular_sub') }}</p>
+    </div>
+    <div class="cards">
+      {% for car in cars %}{{ car_card(car, t, money, hot=loop.index0 < 2) }}{% endfor %}
+    </div>
+    {% if not cars %}
+      <div class="empty">{{ t('admin_note_seed') }}</div>
+    {% endif %}
+    <div class="center" style="margin-top:34px">
+      <a class="btn btn-ghost" href="{{ url_for('cars') }}">{{ t('see_all_cars') }} →</a>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="background:var(--surface);border-block:1px solid var(--border)">
+  <div class="container">
+    <div class="section-head"><h2>{{ t('why_title') }}</h2></div>
+    <div class="feature-grid">
+      {% for i, icon in [(1,'💸'), (2,'🚚'), (3,'🔧'), (4,'🛟')] %}
+      <div class="feature">
+        <div class="ico">{{ icon }}</div>
+        <h3>{{ t('why_' ~ i ~ '_t') }}</h3>
+        <p>{{ t('why_' ~ i ~ '_d') }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head"><h2>{{ t('steps_title') }}</h2></div>
+    <div class="steps">
+      {% for i in [1, 2, 3] %}
+      <div class="step">
+        <h3>{{ t('step_' ~ i ~ '_t') }}</h3>
+        <p>{{ t('step_' ~ i ~ '_d') }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" style="background:var(--surface);border-block:1px solid var(--border)">
+  <div class="container">
+    <div class="section-head"><h2>{{ t('reviews_title') }}</h2></div>
+    <div class="reviews">
+      {% for i in [1, 2, 3] %}
+      <div class="review">
+        <div class="stars">★★★★★</div>
+        <p>“{{ t('review_' ~ i ~ '_t') }}”</p>
+        <div class="review-author">
+          <div class="avatar">{{ t('review_' ~ i ~ '_n')[0] }}</div>
+          <div><b>{{ t('review_' ~ i ~ '_n') }}</b><small class="muted">{{ t('brand') }}</small></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="cta-band">
+      <div>
+        <h2>{{ t('cta_title') }}</h2>
+        <p>{{ t('cta_sub') }}</p>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <a class="btn btn-primary" href="{{ url_for('cars') }}">{{ t('cta_button') }}</a>
+        <a class="btn btn-ghost" style="color:#fff;border-color:rgba(255,255,255,.3)"
+           href="tel:{{ company.phone_href }}">{{ company.phone }}</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ t('e404_title') if code == 404 else t('e500_title') }} — {{ t('brand') }}{% endblock %}
+
+{% block body %}
+<div class="container error-page">
+  <div>
+    <div class="code">{{ code }}</div>
+    <h1>{{ t('e404_title') if code == 404 else t('e500_title') }}</h1>
+    <p class="muted">{{ t('e404_text') if code == 404 else t('e500_text') }}</p>
+    <a class="btn btn-primary" href="{{ url_for('index') }}">{{ t('go_home') }}</a>
+  </div>
+</div>
+{% endblock %}

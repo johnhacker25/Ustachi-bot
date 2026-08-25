@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}{{ t('contact_title') }} — {{ t('brand') }}{% endblock %}
+
+{% block body %}
+<div class="page-head">
+  <div class="container">
+    <div class="breadcrumbs"><a href="{{ url_for('index') }}">{{ t('nav_home') }}</a> <span>/</span>
+      <span>{{ t('contact_title') }}</span></div>
+    <h1 style="margin-bottom:6px">{{ t('contact_title') }}</h1>
+    <p class="muted" style="margin:0">{{ t('contact_sub') }}</p>
+  </div>
+</div>
+
+<div class="container section">
+  <div class="car-layout">
+    <div class="panel">
+      {% if sent %}
+        <div class="alert alert-success"><span>✅</span><span>{{ t('contact_sent') }}</span></div>
+      {% endif %}
+      <form method="post">
+        <div class="form-grid">
+          <div class="field {{ 'field-error' if errors.get('name') }}">
+            <label for="name">{{ t('contact_name') }}</label>
+            <input id="name" name="name" required value="{{ form.get('name', '') if not sent }}">
+            {% if errors.get('name') %}<span class="err-msg">{{ t('err_required') }}</span>{% endif %}
+          </div>
+          <div class="field {{ 'field-error' if errors.get('phone') }}">
+            <label for="phone">{{ t('phone_label') }}</label>
+            <input id="phone" name="phone" required placeholder="+998 90 123-45-67"
+                   value="{{ form.get('phone', '') if not sent }}">
+            {% if errors.get('phone') %}<span class="err-msg">{{ t('err_invalid_phone') }}</span>{% endif %}
+          </div>
+          <div class="field">
+            <label for="email">{{ t('email_label') }}</label>
+            <input id="email" name="email" type="email" value="{{ form.get('email', '') if not sent }}">
+          </div>
+          <div class="field">
+            <label for="subject">{{ t('contact_subject') }}</label>
+            <input id="subject" name="subject" value="{{ form.get('subject', '') if not sent }}">
+          </div>
+          <div class="field full {{ 'field-error' if errors.get('body') }}">
+            <label for="body">{{ t('contact_message') }}</label>
+            <textarea id="body" name="body" required>{{ form.get('body', '') if not sent }}</textarea>
+            {% if errors.get('body') %}<span class="err-msg">{{ t('err_required') }}</span>{% endif %}
+          </div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:16px" type="submit">✉️ {{ t('contact_send') }}</button>
+      </form>
+    </div>
+
+    <div>
+      <div class="panel">
+        <h3>{{ t('footer_contacts') }}</h3>
+        <div class="specs-grid" style="grid-template-columns:1fr">
+          <div class="spec"><span>{{ t('phone_label') }}</span>
+            <b><a href="tel:{{ company.phone_href }}">{{ company.phone }}</a></b></div>
+          <div class="spec"><span>{{ t('phone_label') }} 2</span>
+            <b><a href="tel:{{ company.phone2_href }}">{{ company.phone2 }}</a></b></div>
+          <div class="spec"><span>{{ t('email_label') }}</span>
+            <b><a href="mailto:{{ company.email }}">{{ company.email }}</a></b></div>
+          <div class="spec"><span>{{ t('address_label') }}</span><b>{{ t('address_value') }}</b></div>
+          <div class="spec"><span>{{ t('worktime_label') }}</span><b>{{ t('worktime_value') }}</b></div>
+        </div>
+        <div class="socials" style="margin-top:16px">
+          <a href="{{ company.telegram }}" target="_blank" rel="noopener"
+             style="background:var(--surface-2);color:var(--text)">✈️</a>
+          <a href="{{ company.instagram }}" target="_blank" rel="noopener"
+             style="background:var(--surface-2);color:var(--text)">📷</a>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>{{ t('contact_branches') }}</h3>
+        <div style="display:flex;flex-direction:column;gap:9px">
+          {% for loc in ['tashkent_office', 'tashkent_airport', 'tashkent_railway', 'samarkand', 'bukhara'] %}
+          <span class="chip">📍 {{ t('loc_' ~ loc) }}</span>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

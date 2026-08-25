@@ -1,0 +1,51 @@
+{# Avtomobil illyustratsiyasi — kuzov turiga qarab SVG chiziladi (rasm fayllari kerak emas). #}
+{% macro car_svg(body_type, color, tone='light') -%}
+{%- set dark = '#00000033' -%}
+<svg class="car-svg" viewBox="0 0 430 190" role="img" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <linearGradient id="g-{{ body_type }}-{{ color|replace('#','') }}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"  stop-color="{{ color }}" stop-opacity="1"/>
+      <stop offset="100%" stop-color="{{ color }}" stop-opacity="0.72"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="215" cy="170" rx="180" ry="10" fill="{{ dark }}"/>
+
+  {% if body_type == 'suv' %}
+    <path d="M26,152 L24,116 Q24,102 42,99 L112,92 L150,52 Q157,44 172,43 L272,43 Q288,44 296,52 L332,94 L390,102 Q406,105 407,122 L408,152 Z"
+          fill="url(#g-{{ body_type }}-{{ color|replace('#','') }})" stroke="{{ dark }}" stroke-width="2"/>
+    <path d="M124,92 L156,56 Q160,50 170,50 L204,50 L204,92 Z" fill="#8fb6d8" opacity="0.9"/>
+    <path d="M214,50 L268,50 Q280,51 286,58 L314,92 L214,92 Z" fill="#8fb6d8" opacity="0.75"/>
+    <rect x="20" y="122" width="392" height="8" fill="{{ dark }}" opacity="0.25"/>
+  {% elif body_type == 'minivan' %}
+    <path d="M24,152 L22,112 Q22,96 40,92 L120,84 L142,46 Q148,38 164,37 L286,37 Q302,38 308,48 L330,90 L392,98 Q408,101 409,120 L410,152 Z"
+          fill="url(#g-{{ body_type }}-{{ color|replace('#','') }})" stroke="{{ dark }}" stroke-width="2"/>
+    <path d="M118,84 L146,50 Q150,44 160,44 L200,44 L200,84 Z" fill="#8fb6d8" opacity="0.9"/>
+    <path d="M210,44 L282,44 Q294,45 299,53 L316,84 L210,84 Z" fill="#8fb6d8" opacity="0.75"/>
+  {% elif body_type == 'hatchback' %}
+    <path d="M26,150 L24,122 Q24,110 40,107 L118,100 L162,62 Q168,56 180,55 L256,55 Q270,56 278,66 L316,108 L372,112 Q388,115 389,130 L390,150 Z"
+          fill="url(#g-{{ body_type }}-{{ color|replace('#','') }})" stroke="{{ dark }}" stroke-width="2"/>
+    <path d="M128,98 L168,66 Q172,62 182,62 L206,62 L206,98 Z" fill="#8fb6d8" opacity="0.9"/>
+    <path d="M216,62 L252,62 Q262,63 268,70 L292,98 L216,98 Z" fill="#8fb6d8" opacity="0.75"/>
+  {% else %}
+    <path d="M26,150 L24,124 Q24,112 40,109 L120,102 L166,64 Q172,58 184,57 L252,57 Q266,58 274,66 L320,101 L388,110 Q402,113 403,128 L404,150 Z"
+          fill="url(#g-{{ body_type }}-{{ color|replace('#','') }})" stroke="{{ dark }}" stroke-width="2"/>
+    <path d="M130,100 L172,68 Q176,64 186,64 L210,64 L210,100 Z" fill="#8fb6d8" opacity="0.9"/>
+    <path d="M220,64 L250,64 Q260,65 266,71 L292,100 L220,100 Z" fill="#8fb6d8" opacity="0.75"/>
+  {% endif %}
+
+  {# eshik chizig'i #}
+  <path d="M212,60 L212,148" stroke="{{ dark }}" stroke-width="2" fill="none" opacity="0.5"/>
+  {# faralar #}
+  <rect x="386" y="118" width="18" height="10" rx="4" fill="#ffe08a"/>
+  <rect x="26" y="126" width="14" height="8" rx="4" fill="#e05b4a"/>
+  {# g'ildiraklar #}
+  <g>
+    <circle cx="120" cy="150" r="30" fill="#1c1f24"/>
+    <circle cx="120" cy="150" r="14" fill="#c9ced6"/>
+    <circle cx="120" cy="150" r="5"  fill="#8b929c"/>
+    <circle cx="316" cy="150" r="30" fill="#1c1f24"/>
+    <circle cx="316" cy="150" r="14" fill="#c9ced6"/>
+    <circle cx="316" cy="150" r="5"  fill="#8b929c"/>
+  </g>
+</svg>
+{%- endmacro %}

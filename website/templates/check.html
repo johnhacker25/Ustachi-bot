@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ t('check_title') }} — {{ t('brand') }}{% endblock %}
+
+{% block body %}
+<div class="page-head">
+  <div class="container">
+    <div class="breadcrumbs"><a href="{{ url_for('index') }}">{{ t('nav_home') }}</a> <span>/</span>
+      <span>{{ t('check_title') }}</span></div>
+    <h1 style="margin:0">{{ t('check_title') }}</h1>
+  </div>
+</div>
+
+<div class="container section">
+  <div class="panel" style="max-width:560px;margin:0 auto">
+    <form method="post" action="{{ url_for('check_booking') }}">
+      <div class="field">
+        <label for="code">{{ t('check_hint') }}</label>
+        <input id="code" name="code" required placeholder="AR-XXXXXX" value="{{ code }}"
+               style="text-transform:uppercase;letter-spacing:.1em;font-weight:700">
+      </div>
+      <button class="btn btn-primary btn-block" style="margin-top:14px" type="submit">🔍 {{ t('search') }}</button>
+    </form>
+    {% if not_found %}
+      <div class="alert alert-error" style="margin-top:18px"><span>⚠️</span><span>{{ t('check_not_found') }}</span></div>
+    {% endif %}
+  </div>
+
+  {% if bk %}
+  <div class="panel" style="max-width:720px;margin:24px auto 0">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap">
+      <h3 style="margin:0">{{ bk.code }}</h3>
+      <span class="status status-{{ bk.status }}">{{ t('status_' ~ bk.status) }}</span>
+    </div>
+    <div class="table-wrap" style="margin-top:16px">
+      <table class="table">
+        <tr><th>{{ t('admin_car') }}</th><td>{{ bk.brand }} {{ bk.model }} · {{ bk.year }}</td></tr>
+        <tr><th>{{ t('admin_period') }}</th>
+            <td>{{ bk.start_date|fdate }} — {{ bk.end_date|fdate }} ({{ bk.days }} {{ t('days_short') }})</td></tr>
+        <tr><th>{{ t('search_pickup') }}</th><td>{{ t('loc_' ~ bk.pickup_location) }}, {{ bk.pickup_time }}</td></tr>
+        <tr><th>{{ t('admin_client') }}</th><td>{{ bk.first_name }} {{ bk.last_name }} · {{ bk.phone }}</td></tr>
+        <tr><th>{{ t('sum_total') }}</th><td><b>{{ money(bk.total) }}</b> {{ t('currency') }}</td></tr>
+        <tr><th>{{ t('sum_deposit') }}</th><td>{{ money(bk.deposit) }} {{ t('currency') }}</td></tr>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

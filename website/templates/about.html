@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ t('about_title') }} — {{ t('brand') }}{% endblock %}
+
+{% block body %}
+<div class="page-head">
+  <div class="container">
+    <div class="breadcrumbs"><a href="{{ url_for('index') }}">{{ t('nav_home') }}</a> <span>/</span>
+      <span>{{ t('about_title') }}</span></div>
+    <h1 style="margin-bottom:6px">{{ t('about_title') }}</h1>
+    <p class="muted" style="margin:0">{{ t('about_lead') }}</p>
+  </div>
+</div>
+
+<div class="container section">
+  <div class="panel">
+    <p>{{ t('about_p1') }}</p>
+    <p style="margin:0">{{ t('about_p2') }}</p>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat"><span class="ico">🚗</span><b>120+</b><span>{{ t('stat_cars') }}</span></div>
+    <div class="stat"><span class="ico">😊</span><b>8 400+</b><span>{{ t('stat_clients') }}</span></div>
+    <div class="stat"><span class="ico">📅</span><b>10</b><span>{{ t('stat_years') }}</span></div>
+    <div class="stat"><span class="ico">📍</span><b>4</b><span>{{ t('stat_cities') }}</span></div>
+  </div>
+
+  <div class="feature-grid">
+    {% for key, icon in [('mission','🎯'), ('values','🤝'), ('team','👥')] %}
+    <div class="feature">
+      <div class="ico">{{ icon }}</div>
+      <h3>{{ t('about_' ~ key ~ '_t') }}</h3>
+      <p>{{ t('about_' ~ key ~ '_d') }}</p>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="cta-band" style="margin-top:34px">
+    <div><h2>{{ t('cta_title') }}</h2><p>{{ t('cta_sub') }}</p></div>
+    <a class="btn btn-primary" href="{{ url_for('cars') }}">{{ t('cta_button') }}</a>
+  </div>
+</div>
+{% endblock %}

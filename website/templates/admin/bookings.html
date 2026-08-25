@@ -1,0 +1,66 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ t('admin_bookings') }} — {{ t('brand') }}{% endblock %}
+
+{% block content %}
+<div class="admin-top">
+  <h1 style="margin:0">{{ t('admin_bookings') }} <span class="muted">({{ bookings|length }})</span></h1>
+</div>
+
+<div class="tabs">
+  <a href="{{ url_for('admin_bookings') }}" class="{{ 'active' if status == 'all' }}">{{ t('all') }}</a>
+  {% for s in statuses %}
+  <a href="{{ url_for('admin_bookings', status=s) }}" class="{{ 'active' if status == s }}">{{ t('status_' ~ s) }}</a>
+  {% endfor %}
+</div>
+
+<div class="admin-card">
+  {% if bookings %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>#</th><th>{{ t('admin_client') }}</th><th>{{ t('admin_car') }}</th><th>{{ t('admin_period') }}</th>
+            <th>{{ t('sum_extras') }}</th><th>{{ t('admin_total') }}</th><th>{{ t('booking_status') }}</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for b in bookings %}
+        <tr>
+          <td><b>{{ b.code }}</b><br><small class="muted">{{ b.created_at[:10]|fdate }}</small></td>
+          <td>{{ b.first_name }} {{ b.last_name }}<br>
+              <small class="muted"><a href="tel:{{ b.phone }}">{{ b.phone }}</a></small>
+              {% if b.email %}<br><small class="muted">{{ b.email }}</small>{% endif %}</td>
+          <td>{{ b.brand }} {{ b.model }}<br><small class="muted">{{ b.year }}</small></td>
+          <td>{{ b.start_date|fdate }} — {{ b.end_date|fdate }}<br>
+              <small class="muted">{{ b.days }} {{ t('days_short') }} · {{ t('loc_' ~ b.pickup_location) }}</small></td>
+          <td>
+            {% for e in b.extras %}<span class="chip" style="font-size:.7rem">{{ t('extra_' ~ e) }}</span>{% endfor %}
+            {% if not b.extras %}<span class="muted">—</span>{% endif %}
+          </td>
+          <td><b>{{ money(b.total) }}</b><br><small class="muted">+{{ money(b.deposit) }}</small></td>
+          <td>
+            <form method="post" action="{{ url_for('admin_booking_status', booking_id=b.id) }}">
+              <select name="status" onchange="this.form.submit()" style="font-size:.82rem;padding:6px 8px">
+                {% for s in ['new', 'confirmed', 'active', 'done', 'cancelled'] %}
+                <option value="{{ s }}" {{ 'selected' if b.status == s }}>{{ t('status_' ~ s) }}</option>
+                {% endfor %}
+              </select>
+            </form>
+          </td>
+          <td>
+            <form class="inline-form" method="post" action="{{ url_for('admin_booking_delete', booking_id=b.id) }}"
+                  onsubmit="return confirm('{{ t('admin_confirm_delete') }}')">
+              <button class="btn btn-danger btn-sm" type="submit">🗑️</button>
+            </form>
+          </td>
+        </tr>
+        {% if b.comment %}
+        <tr><td colspan="8" class="muted" style="font-size:.85rem;padding-top:0">💬 {{ b.comment }}</td></tr>
+        {% endif %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted" style="margin:0">{{ t('admin_empty') }}</p>
+  {% endif %}
+</div>
+{% endblock %}

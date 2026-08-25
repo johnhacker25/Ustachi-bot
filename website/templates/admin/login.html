@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ t('admin_login') }} — {{ t('brand') }}{% endblock %}
+
+{% block body %}
+<div class="login-page">
+  <div class="login-card">
+    <div class="logo" style="margin-bottom:20px">
+      <span class="logo-mark">🚗</span><span>{{ t('brand') }}<small>{{ t('admin_login') }}</small></span>
+    </div>
+    {% if error %}<div class="alert alert-error"><span>⚠️</span><span>{{ t(error) }}</span></div>{% endif %}
+    <form method="post">
+      <div class="field" style="margin-bottom:14px">
+        <label for="username">{{ t('admin_username') }}</label>
+        <input id="username" name="username" required autofocus>
+      </div>
+      <div class="field" style="margin-bottom:18px">
+        <label for="password">{{ t('admin_password') }}</label>
+        <input id="password" name="password" type="password" required>
+      </div>
+      <button class="btn btn-primary btn-block" type="submit">{{ t('admin_signin') }}</button>
+    </form>
+    <p class="muted" style="font-size:.8rem;margin:16px 0 0">{{ t('admin_default_creds') }}</p>
+  </div>
+</div>
+{% endblock %}

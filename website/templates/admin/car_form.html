@@ -1,0 +1,162 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ t('admin_edit_car') if car and car.id else t('admin_add_car') }} — {{ t('brand') }}{% endblock %}
+
+{% macro val(field, default='') -%}{{ car[field] if car and car.get(field) is not none else default }}{%- endmacro %}
+
+{% block content %}
+<div class="admin-top">
+  <h1 style="margin:0">{{ t('admin_edit_car') if car and car.id else t('admin_add_car') }}</h1>
+  <a class="btn btn-ghost" href="{{ url_for('admin_cars') }}">← {{ t('back') }}</a>
+</div>
+
+{% if errors %}<div class="alert alert-error"><span>⚠️</span><span>{{ t('err_form') }}</span></div>{% endif %}
+
+<form method="post" class="admin-card">
+  <div class="form-grid">
+    <div class="field {{ 'field-error' if errors.get('brand') }}">
+      <label for="brand">{{ t('admin_brand') }}</label>
+      <input id="brand" name="brand" required value="{{ val('brand') }}">
+    </div>
+    <div class="field {{ 'field-error' if errors.get('model') }}">
+      <label for="model">{{ t('admin_model') }}</label>
+      <input id="model" name="model" required value="{{ val('model') }}">
+    </div>
+    <div class="field {{ 'field-error' if errors.get('slug') }}">
+      <label for="slug">{{ t('admin_slug') }}</label>
+      <input id="slug" name="slug" required placeholder="chevrolet-cobalt" value="{{ val('slug') }}">
+      {% if errors.get('slug') == 'duplicate' %}<span class="err-msg">slug band</span>{% endif %}
+    </div>
+    <div class="field {{ 'field-error' if errors.get('year') }}">
+      <label for="year">{{ t('spec_year') }}</label>
+      <input id="year" name="year" type="number" min="1980" max="{{ current_year + 1 }}"
+             required value="{{ val('year', current_year) }}">
+    </div>
+
+    <div class="field">
+      <label for="car_class">{{ t('spec_class') }}</label>
+      <select id="car_class" name="car_class">
+        {% for c in car_classes %}
+        <option value="{{ c }}" {{ 'selected' if car and car.car_class == c }}>{{ t('class_' ~ c) }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="body_type">{{ t('spec_body') }}</label>
+      <select id="body_type" name="body_type">
+        {% for b in body_types %}
+        <option value="{{ b }}" {{ 'selected' if car and car.body_type == b }}>{{ t('body_' ~ b) }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="transmission">{{ t('spec_transmission') }}</label>
+      <select id="transmission" name="transmission">
+        {% for tr in transmissions %}
+        <option value="{{ tr }}" {{ 'selected' if car and car.transmission == tr }}>{{ t('tr_' ~ tr) }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="fuel">{{ t('spec_fuel') }}</label>
+      <select id="fuel" name="fuel">
+        {% for f in fuels %}
+        <option value="{{ f }}" {{ 'selected' if car and car.fuel == f }}>{{ t('fuel_' ~ f) }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="drive">{{ t('spec_drive') }}</label>
+      <select id="drive" name="drive">
+        {% for d in ['fwd', 'rwd', 'awd'] %}
+        <option value="{{ d }}" {{ 'selected' if car and car.drive == d }}>{{ t('drive_' ~ d) }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="engine">{{ t('spec_engine') }}</label>
+      <input id="engine" name="engine" placeholder="1.5 L, 106 o.k." value="{{ val('engine') }}">
+    </div>
+    <div class="field">
+      <label for="seats">{{ t('spec_seats') }}</label>
+      <input id="seats" name="seats" type="number" min="2" max="9" value="{{ val('seats', 5) }}">
+    </div>
+    <div class="field">
+      <label for="luggage">{{ t('spec_luggage') }}</label>
+      <input id="luggage" name="luggage" type="number" min="0" max="9" value="{{ val('luggage', 2) }}">
+    </div>
+
+    <div class="field {{ 'field-error' if errors.get('price_day') }}">
+      <label for="price_day">{{ t('tariff_price') }} ({{ t('currency') }})</label>
+      <input id="price_day" name="price_day" type="number" min="0" step="10000" required
+             value="{{ val('price_day', 250000) }}">
+    </div>
+    <div class="field">
+      <label for="deposit">{{ t('spec_deposit') }} ({{ t('currency') }})</label>
+      <input id="deposit" name="deposit" type="number" min="0" step="100000" value="{{ val('deposit', 1000000) }}">
+    </div>
+    <div class="field">
+      <label for="min_days">{{ t('spec_min_days') }}</label>
+      <input id="min_days" name="min_days" type="number" min="1" max="30" value="{{ val('min_days', 1) }}">
+    </div>
+    <div class="field">
+      <label for="mileage_limit">{{ t('spec_mileage') }}</label>
+      <input id="mileage_limit" name="mileage_limit" type="number" min="50" step="50" value="{{ val('mileage_limit', 300) }}">
+    </div>
+
+    <div class="field">
+      <label for="color_name">{{ t('spec_color') }}</label>
+      <select id="color_name" name="color_name">
+        {% for c in ['oq', 'qora', 'kumush', 'kulrang', 'kok', 'qizil'] %}
+        <option value="{{ c }}" {{ 'selected' if car and car.color_name == c }}>{{ t('color_' ~ c) }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="color_hex">HEX</label>
+      <input id="color_hex" name="color_hex" type="color" value="{{ val('color_hex', '#d9dde3') }}" style="height:44px">
+    </div>
+    <div class="field">
+      <label for="popularity">{{ t('admin_popularity') }}</label>
+      <input id="popularity" name="popularity" type="number" min="0" max="999" value="{{ val('popularity', 0) }}">
+    </div>
+    <div class="field">
+      <label>{{ t('admin_visible') }}</label>
+      <label class="check">
+        <input type="checkbox" name="is_active" value="1" {{ 'checked' if not car or car.is_active }}>
+        {{ t('admin_active') }}
+      </label>
+    </div>
+
+    <div class="field full">
+      <label>{{ t('admin_features_hint') }}</label>
+      <div style="display:flex;flex-wrap:wrap;gap:10px 18px">
+        {% for f in feature_keys %}
+        <label class="check">
+          <input type="checkbox" name="features" value="{{ f }}"
+                 {{ 'checked' if car and f in (car.features or []) }}>
+          {{ t('f_' ~ f) }}
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="field full">
+      <label for="desc_uz">{{ t('admin_desc_uz') }}</label>
+      <textarea id="desc_uz" name="desc_uz" style="min-height:80px">{{ val('desc_uz') }}</textarea>
+    </div>
+    <div class="field full">
+      <label for="desc_ru">{{ t('admin_desc_ru') }}</label>
+      <textarea id="desc_ru" name="desc_ru" style="min-height:80px">{{ val('desc_ru') }}</textarea>
+    </div>
+    <div class="field full">
+      <label for="desc_en">{{ t('admin_desc_en') }}</label>
+      <textarea id="desc_en" name="desc_en" style="min-height:80px">{{ val('desc_en') }}</textarea>
+    </div>
+  </div>
+
+  <div class="form-nav">
+    <a class="btn btn-ghost" href="{{ url_for('admin_cars') }}">{{ t('cancel') }}</a>
+    <button class="btn btn-primary" type="submit">💾 {{ t('save') }}</button>
+  </div>
+</form>
+{% endblock %}

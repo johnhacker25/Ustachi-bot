@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% from "partials/car_card.html" import car_card %}
+{% block title %}{{ t('cars_title') }} — {{ t('brand') }}{% endblock %}
+
+{% block body %}
+<div class="page-head">
+  <div class="container">
+    <div class="breadcrumbs">
+      <a href="{{ url_for('index') }}">{{ t('nav_home') }}</a> <span>/</span> <span>{{ t('cars_title') }}</span>
+    </div>
+    <h1 style="margin-bottom:6px">{{ t('cars_title') }}</h1>
+    <p class="muted" style="margin:0">{{ t('cars_sub') }}</p>
+  </div>
+</div>
+
+<div class="container section">
+  <div class="catalog">
+
+    <aside>
+      <button class="btn btn-ghost btn-block filters-toggle" id="filtersToggle" type="button">
+        ⚙️ {{ t('filters') }}
+      </button>
+      <form class="filters" id="filterForm" method="get" action="{{ url_for('cars') }}">
+        <div id="filtersBox">
+          <h3>{{ t('filters') }}
+            <a class="muted" style="font-size:.8rem;font-weight:500" href="{{ url_for('cars') }}">{{ t('reset') }}</a>
+          </h3>
+
+          <div class="filter-group">
+            <h4>{{ t('search') }}</h4>
+            <input type="search" name="q" value="{{ filters.q }}" placeholder="Chevrolet, Camry…">
+          </div>
+
+          <div class="filter-group">
+            <h4>{{ t('filter_class') }}</h4>
+            {% for c in car_classes %}
+            <label class="check">
+              <input type="checkbox" name="car_class" value="{{ c }}"
+                     {{ 'checked' if c in filters.car_class }}>
+              {{ t('class_' ~ c) }}
+            </label>
+            {% endfor %}
+          </div>
+
+          <div class="filter-group">
+            <h4>{{ t('filter_body') }}</h4>
+            {% for b in body_types %}
+            <label class="check">
+              <input type="checkbox" name="body_type" value="{{ b }}"
+                     {{ 'checked' if b in filters.body_type }}>
+              {{ t('body_' ~ b) }}
+            </label>
+            {% endfor %}
+          </div>
+
+          <div class="filter-group">
+            <h4>{{ t('filter_transmission') }}</h4>
+            {% for tr in transmissions %}
+            <label class="check">
+              <input type="checkbox" name="transmission" value="{{ tr }}"
+                     {{ 'checked' if tr in filters.transmission }}>
+              {{ t('tr_' ~ tr) }}
+            </label>
+            {% endfor %}
+          </div>
+
+          <div class="filter-group">
+            <h4>{{ t('filter_fuel') }}</h4>
+            {% for f in fuels %}
+            <label class="check">
+              <input type="checkbox" name="fuel" value="{{ f }}" {{ 'checked' if f in filters.fuel }}>
+              {{ t('fuel_' ~ f) }}
+            </label>
+            {% endfor %}
+          </div>
+
+          <div class="filter-group">
+            <h4>{{ t('filter_seats') }}</h4>
+            <select name="seats">
+              <option value="">{{ t('all') }}</option>
+              {% for s in [4, 5, 7, 8] %}
+              <option value="{{ s }}" {{ 'selected' if filters.seats == s|string }}>{{ s }}+</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <h4>{{ t('filter_price') }}:
+              <span class="range-value" id="priceRangeOut"></span> {{ t('currency') }}</h4>
+            <input type="range" id="priceRange" name="price_max"
+                   min="{{ price_lo }}" max="{{ price_hi }}" step="10000" value="{{ price_max }}">
+          </div>
+
+          {% if start_date %}<input type="hidden" name="start_date" value="{{ start_date }}">{% endif %}
+          {% if end_date %}<input type="hidden" name="end_date" value="{{ end_date }}">{% endif %}
+          {% if pickup_location %}<input type="hidden" name="pickup_location" value="{{ pickup_location }}">{% endif %}
+
+          <button class="btn btn-primary btn-block" type="submit">{{ t('apply') }}</button>
+        </div>
+      </form>
+    </aside>
+
+    <div>
+      <div class="catalog-toolbar">
+        <div><b>{{ cars|length }}</b> <span class="muted">— {{ t('found_n') }}</span></div>
+        <form method="get" action="{{ url_for('cars') }}" class="inline-form">
+          {% for key, values in filters.items() %}
+            {% if values %}
+              {% if values is string or values is number %}
+                <input type="hidden" name="{{ key }}" value="{{ values }}">
+              {% else %}
+                {% for v in values %}<input type="hidden" name="{{ key }}" value="{{ v }}">{% endfor %}
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+          <label class="muted" style="font-size:.85rem" for="sort">{{ t('sort_by') }}</label>
+          <select name="sort" id="sort" onchange="this.form.submit()">
+            <option value="popular"    {{ 'selected' if sort == 'popular' }}>{{ t('sort_popular') }}</option>
+            <option value="price_asc"  {{ 'selected' if sort == 'price_asc' }}>{{ t('sort_price_asc') }}</option>
+            <option value="price_desc" {{ 'selected' if sort == 'price_desc' }}>{{ t('sort_price_desc') }}</option>
+            <option value="year_desc"  {{ 'selected' if sort == 'year_desc' }}>{{ t('sort_year') }}</option>
+          </select>
+        </form>
+      </div>
+
+      {% if cars %}
+        <div class="cards">
+          {% for car in cars %}{{ car_card(car, t, money) }}{% endfor %}
+        </div>
+      {% else %}
+        <div class="empty">
+          <h3>{{ t('no_cars') }}</h3>
+          <p>{{ t('no_cars_hint') }}</p>
+          <a class="btn btn-ghost" href="{{ url_for('cars') }}">{{ t('reset') }}</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ t('admin_dashboard') }} — {{ t('brand') }}{% endblock %}</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#9881;</text></svg>">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<script>
+  (function () {
+    try {
+      var s = localStorage.getItem('theme');
+      if (s) document.documentElement.setAttribute('data-theme', s);
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+<div class="admin-shell">
+  <aside class="admin-side">
+    <a class="logo" href="{{ url_for('index') }}">
+      <span class="logo-mark">🚗</span><span>{{ t('brand') }}<small>admin</small></span>
+    </a>
+    <nav>
+      <a href="{{ url_for('admin_dashboard') }}" class="{{ 'active' if request.endpoint == 'admin_dashboard' }}">📊 {{ t('admin_dashboard') }}</a>
+      <a href="{{ url_for('admin_cars') }}" class="{{ 'active' if request.endpoint in ['admin_cars','admin_car_form'] }}">🚘 {{ t('admin_cars') }}</a>
+      <a href="{{ url_for('admin_bookings') }}" class="{{ 'active' if request.endpoint == 'admin_bookings' }}">📋 {{ t('admin_bookings') }}</a>
+      <a href="{{ url_for('admin_messages') }}" class="{{ 'active' if request.endpoint == 'admin_messages' }}">✉️ {{ t('admin_messages') }}</a>
+      <a href="{{ url_for('index') }}">🌐 {{ t('nav_home') }}</a>
+    </nav>
+    <div class="side-foot">
+      <button class="btn btn-ghost btn-block btn-sm" type="button" id="themeBtn"
+              style="color:#c6d1e0;border-color:rgba(255,255,255,.2)"><span data-theme-icon>🌙</span> {{ t('theme_toggle') }}</button>
+      <a class="btn btn-ghost btn-block btn-sm" style="margin-top:8px;color:#c6d1e0;border-color:rgba(255,255,255,.2)"
+         href="{{ url_for('admin_logout') }}">⏻ {{ t('admin_signout') }}</a>
+    </div>
+  </aside>
+
+  <main class="admin-main">
+    {% with msgs = get_flashed_messages(with_categories=true) %}
+      {% for category, msg in msgs %}
+      <div class="alert alert-{{ 'success' if category == 'success' else 'info' }}">
+        <span>✅</span><span>{{ t(msg) }}</span>
+      </div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
